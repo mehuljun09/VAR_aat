@@ -1,0 +1,21 @@
+# Unity generated files
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# IDE
+.vscode/
+.idea/
+*.sln.DotSettings
+*.csproj
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache files
+*.cache

@@ -1,26 +1,39 @@
 using UnityEngine;
 
-[RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Movement")]
-    public float moveSpeed = 4f;
+    public float moveSpeed = 5f;
     public float lookSpeed = 2f;
-
-    private CharacterController cc;
-    private float rotX   = 0f;
+    private float rotX = 0f;
 
     void Start()
     {
-        cc = GetComponent<CharacterController>();
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible   = false;
         Debug.Log("[PlayerController] Started OK");
     }
 
     void Update()
     {
-        HandleLook();
+        // Toggle cursor lock with ESC key
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (Cursor.lockState == CursorLockMode.Locked)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
+
+        // Only rotate camera when cursor is locked
+        if (Cursor.lockState == CursorLockMode.Locked)
+        {
+            HandleLook();
+        }
+
         HandleMove();
     }
 
@@ -28,10 +41,8 @@ public class PlayerController : MonoBehaviour
     {
         float mouseX = Input.GetAxis("Mouse X") * lookSpeed;
         float mouseY = Input.GetAxis("Mouse Y") * lookSpeed;
-
         rotX -= mouseY;
         rotX  = Mathf.Clamp(rotX, -80f, 80f);
-
         transform.localEulerAngles = new Vector3(
             rotX,
             transform.localEulerAngles.y + mouseX,
@@ -43,11 +54,15 @@ public class PlayerController : MonoBehaviour
     {
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
+        transform.position += transform.forward * v * moveSpeed * Time.deltaTime;
+        transform.position += transform.right   * h * moveSpeed * Time.deltaTime;
 
-        Vector3 move = (transform.forward * v) + (transform.right * h);
-        move.y = -2f;
-
-        cc.Move(move * moveSpeed * Time.deltaTime);
+        // Lock to floor
+        transform.position = new Vector3(
+            transform.position.x,
+            1.6f,
+            transform.position.z
+        );
     }
 
     public void AllowExit()

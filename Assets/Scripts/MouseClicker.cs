@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class MouseClicker : MonoBehaviour
 {
@@ -6,10 +7,13 @@ public class MouseClicker : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(0))  // left click
         {
+            // Don't raycast if clicking on UI
+            if (EventSystem.current.IsPointerOverGameObject())
+                return;
+
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             if (Physics.Raycast(ray, out RaycastHit hit, 10f))
             {
-                // Try to interact with whatever was clicked
                 var interactable = hit.collider.GetComponent<InteractableObject>();
                 if (interactable != null) interactable.Interact();
 

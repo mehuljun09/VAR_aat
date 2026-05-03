@@ -1,19 +1,24 @@
 using UnityEngine;
 
+[RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    public float moveSpeed = 5f;
+    [Header("Movement")]
+    public float moveSpeed = 4f;
     public float lookSpeed = 2f;
+
+    private CharacterController controller;
     private float rotX = 0f;
 
     void Start()
     {
+        controller = GetComponent<CharacterController>();
         Debug.Log("[PlayerController] Started OK");
     }
 
     void Update()
     {
-        // Toggle cursor lock with ESC key
+        // Toggle cursor with ESC
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (Cursor.lockState == CursorLockMode.Locked)
@@ -28,7 +33,7 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // Only rotate camera when cursor is locked
+        // Only rotate when cursor is locked
         if (Cursor.lockState == CursorLockMode.Locked)
         {
             HandleLook();
@@ -42,7 +47,7 @@ public class PlayerController : MonoBehaviour
         float mouseX = Input.GetAxis("Mouse X") * lookSpeed;
         float mouseY = Input.GetAxis("Mouse Y") * lookSpeed;
         rotX -= mouseY;
-        rotX  = Mathf.Clamp(rotX, -80f, 80f);
+        rotX = Mathf.Clamp(rotX, -80f, 80f);
         transform.localEulerAngles = new Vector3(
             rotX,
             transform.localEulerAngles.y + mouseX,
@@ -54,15 +59,13 @@ public class PlayerController : MonoBehaviour
     {
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
-        transform.position += transform.forward * v * moveSpeed * Time.deltaTime;
-        transform.position += transform.right   * h * moveSpeed * Time.deltaTime;
 
-        // Lock to floor
-        transform.position = new Vector3(
-            transform.position.x,
-            1.6f,
-            transform.position.z
-        );
+        // Build movement direction
+        Vector3 move = (transform.forward * v) + (transform.right * h);
+        move.y = -2f;  // gravity
+
+        // Move using CharacterController — this RESPECTS COLLIDERS
+        controller.Move(move * moveSpeed * Time.deltaTime);
     }
 
     public void AllowExit()
@@ -73,6 +76,6 @@ public class PlayerController : MonoBehaviour
     public void UnlockCursor()
     {
         Cursor.lockState = CursorLockMode.None;
-        Cursor.visible   = true;
+        Cursor.visible = true;
     }
 }
